@@ -1,50 +1,99 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# team-task 宪法
+<!--
+Sync Impact Report
+Version change: TEMPLATE -> 1.0.0
+Modified principles:
+- [PRINCIPLE_1_NAME] -> 代码质量优先
+- [PRINCIPLE_2_NAME] -> 测试驱动与覆盖标准
+- [PRINCIPLE_3_NAME] -> 用户体验一致性
+- [PRINCIPLE_4_NAME] -> 性能与可扩展性
+- [PRINCIPLE_5_NAME] -> 可观察性、版本管理与简化原则
+Added sections:
+- 约束与合规要求
+- 开发流程与质量门
+Removed sections: none
+Templates requiring updates:
+- .specify/templates/tasks-template.md ✅ updated (将测试由“可选”改为“必须”，并明确先写测试的要求)
+- .specify/templates/plan-template.md ✅ OK (包含 Constitution Check)
+- .specify/templates/spec-template.md ✅ OK (测试与可测性要求已存在)
+- .specify/templates/checklist-template.md ✅ OK
+- .specify/templates/agent-file-template.md ⚠ pending (建议人工检查自动生成部分与宪法一致)
+Follow-up TODOs:
+- RATIFICATION_DATE: TODO(RATIFICATION_DATE): 原始采纳日期未知，请项目维护者补充
+-->
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### 代码质量优先
+代码必须清晰、可维护并通过自动化静态检查。具体规则：
+- 所有提交必须通过项目约定的静态分析、格式化和 linter 规则（例如 ESLint/clang-tidy/ruff 等），CI 在未通过时阻止合并（MUST）。
+- API 设计应保持最小公开表面、明确契约、并附带接口文档或示例（MUST）。
+- 复杂度有上限：任何函数/方法/模块的圈复杂度或职责应能被审查团队接受；高复杂度需提供设计说明与理由（SHOULD, 需书面说明）。
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+理由：代码质量直接影响维护成本、发布速度与安全性；强制自动化检查能尽早捕获问题并降低人为遗漏。
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### 测试驱动与覆盖标准
+测试是交付的第一等公民。具体规则：
+- 所有新功能与修改必须先编写能够重现需求的自动化测试（单元/集成/契约/端到端），并在本地/CI 中先失败后通过（Test-First/TDD：MUST）。
+- 对于模块级代码，目标覆盖率最低为 80%；对于关键路径或安全相关模块，目标覆盖率为 90%（SHOULD，若低于目标需在 PR 中说明并由维护者批准）。
+- CI 必须运行且通过所有测试，任何测试回归阻止合并（MUST）。
+- 不可忽视的测试类型：契约/集成测试用于服务间交互、回归测试用于重要 bug 修复（MUST）。
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+理由：用测试作为规范可以保证行为不被意外破坏，且为重构、性能优化提供安全网。
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### 用户体验一致性
+交付给用户的体验（UI、CLI、API 响应、错误信息）必须一致并可预测：
+- 文档化并遵守统一的交互/错误规范：错误消息应可操作、含明确码与用户友好描述（MUST）。
+- CLI 与 API 的输入/输出格式应保持一致（JSON + 人类可读模式），并支持可解析的机器可读输出（SHOULD）。
+- 无障碍与本地化考虑：关键交互应符合基本可访问性要求（SHOULD），并为主要支持的语言提供文案国际化策略（SHOULD）。
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+理由：一致的用户体验减少支持负担，提高产品可预测性与用户信任。
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### 性能与可扩展性
+性能要求应成为设计的一部分：
+- 每个可发布的特性必须声明性能目标与衡量方法（例如延迟 p95、吞吐、内存上限）（MUST）。
+- 在合适场景下提供基准测试，任何显著的性能回归必须通过基准或负载测试验证并修复（MUST）。
+- 系统級资源和扩展边界（例如连接数、并发限制、横向扩展策略）应在设计文档中明确（SHOULD）。
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+理由：早期设定性能预算能避免在后期进行高成本重构或削减功能。
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### 可观察性、版本管理与简化原则
+保证运行时可观测与平稳演进：
+- 必须提供结构化日志、基本指标（统计计数与延迟分布）与分布式追踪（如果适用），并在关键路径建立告警（MUST）。
+- 版本管理遵循语义化版本（MAJOR.MINOR.PATCH）。重大不兼容变更触发 MAJOR 升级；新增兼容特性为 MINOR；说明/文案/非语义性修正为 PATCH（MUST）。
+- 弃用策略：任何计划移除的公共接口需先标记为弃用並给出至少一个发行周期的迁移窗口，文档與向后兼容性说明必须齐备（MUST）。
+- 简化优先：在设计权衡时优先简洁可理解的方案（YAGNI 原则），复杂性增加需写明成本收益并经治理批准（SHOULD）。
+
+理由：可观察性帮助快速定位问题；语义化版本控制与弃用策略降低升级成本；简化降低长期维护负担。
+
+## 约束与合规要求
+本项目在安全、依赖管理和合规方面的基本要求：
+- 依赖项必须进行定期漏洞扫描（CVE 检查），关键安全补丁应在可接受的 SLA 内更新（MUST）。
+- 不得将敏感信息提交到版本控制；所有密钥與凭证使用受管密钥/机密管理服务（MUST）。
+- 对外接口需有输入校验与速率限制策略（SHOULD），并对敏感操作做审计日志记录（MUST）。
+- 合规需求（如 GDPR、行业性合规）必须在特性计划阶段识别並列入实现要求（MUST when applicable）。
+
+理由：安全与合规是交付与运营的前提，需在设计初期纳入考虑以降低后期风险。
+
+## 开发流程与质量门
+为保证上述原则被持续执行，项目采用以下工作流与质量门：
+- PR/合并策略：所有代码变更通过 Pull Request；至少两位审阅者（其中至少一位为核心维护者）批准方可合并（MUST），重大变更需额外进行设计評审。 
+- CI/质量门：PR 必须通过静态检查、单元测试与标注的集成测试；未满足门禁的 PR 禁止合并（MUST）。
+- 测试策略：在任务模板中強制将“先写测试、先失败、再实现”的步骤作为任务首項；任何跳过测试的例外需在 PR 中注明並由维护者批准（MUST）。
+- 发布與回滚：每次发布必须包含变更日志、版本号与回滚说明；出现重大问题应能在可测验的时间窗口內回滚（SHOULD）。
+- 合规审查：在发布关键或合规相关功能前，需完成合规审查與安全测试（MUST when applicable）。
+
+理由：明确的质量门将宪法從文档转化为可执行的日常工程惯例。
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+本宪法为本仓库工程实践的最高指导性文件。治理规则如下：
+- 修订流程：任何修订通过 Pull Request 提交至仓库（branch 名称建议以 `constitution/` 前缀），PR 描述必须包含修订理由、影响范围与回退/迁移计划（MUST）。
+- 审批与发布：修订需获得至少两位核心维护者批准并公开评论不少于 7 天后方可合并（对于紧急安全修复可由维护者快速批准并在后续补充记录）（SHOULD，紧急情况例外需在 PR 中记录）。
+- 版本策略：遵循语义化版本控制：
+	- MAJOR：移除或重新定义核心原则或不兼容治理变更（会产生破坏性影响，需 MAJOR 升级）。
+	- MINOR：新增原则或实质性扩展现有原则且向后兼容（MINOR 升级）。
+	- PATCH：措辞、格式或非语义性修正（PATCH 升级）。
+	版本号由合并時的发布负责人更新並记录在宪法头部與变更日志中（MUST）。
+- 合规审查期望：所有重大变更合并前应有合规与安全检查；关键模块需定期（建议每季度）进行合规回顾（SHOULD）。
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE) | **Last Amended**: 2025-10-29
